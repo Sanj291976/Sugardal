@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a56"><title>Dib Wholesale Payment Tracker</title>
+<style>
+:root{--navy:#102a56;--blue:#1d4ed8;--pale:#eff6ff;--green:#087443;--red:#b42318;--line:#d8e0ec}
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#152238;font:14px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(120deg,#102a56,#1d4ed8);color:white;padding:19px 15px}header h1{font-size:21px;margin:0}header p{font-size:12px;color:#dbeafe;margin:5px 0 0}
+main{max-width:900px;margin:auto;padding:12px}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:12px;box-shadow:0 3px 12px #102a560b}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}label.cap{display:block;font-size:11px;font-weight:800;color:#58677d;margin-bottom:5px}
+select,input{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:9px;background:white;color:#152238;width:100%}
+.societies,.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.societies button,.actions button{border:0;border-radius:9px;padding:10px 12px;font-weight:700;background:#e8eef8;color:#20314d}
+.societies button.active,.actions button.primary{background:var(--navy);color:white}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
+.stat{background:var(--pale);border-radius:10px;padding:9px}.stat small{display:block;color:#53657e;font-size:10px;font-weight:800}.stat strong{display:block;margin-top:3px;font-size:16px}
+.green{color:var(--green)}.red{color:var(--red)}
+.rowitem{display:grid;grid-template-columns:minmax(0,1fr) 78px 78px 105px 62px;gap:7px;align-items:center;padding:10px 0;border-bottom:1px solid #edf0f5}
+.rowitem:last-child{border-bottom:0}.name{font-weight:700;line-height:1.25}.qty input{text-align:right;padding:8px 5px;font-size:13px}.amt{text-align:right;font-weight:800;font-size:13px}.paid{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px;font-weight:700}.paid input{width:20px;height:20px;accent-color:#07834d}
+.headrow{font-size:10px;font-weight:800;color:#5a6b82;padding:0 0 7px;border-bottom:1px solid var(--line)}
+.ispaid .name{text-decoration:line-through;color:#718096}
+.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:145px}
+.note{font-size:11px;color:#65748b;line-height:1.45}.warn{background:#fff0ed!important;color:#a32b1e!important}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}.rowitem{grid-template-columns:minmax(0,1fr) 62px 62px 82px 53px;gap:4px}.qty input{font-size:12px;padding:7px 3px}.amt{font-size:11px}.paid{font-size:10px}.name{font-size:12px}.headrow{font-size:9px}}
+</style></head><body>
+<header><h1>Dib Wholesale · Payment Tracker</h1><p>Dal ₹68/kg · Sugar ₹33/kg · Sold quantity only · 1 Quintal = 100 kg</p></header>
+<main>
+<section class="panel">
+ <div class="grid2"><div><label class="cap" for="month">MONTH</label><select id="month"></select></div><div><label class="cap" for="year">YEAR</label><select id="year"></select></div></div>
+ <div class="societies" id="societies"><button data-soc="BOKUL" class="active">BOKUL</button><button data-soc="ROHMORIA">ROHMORIA</button><button data-soc="DWCCS">DWCCS</button></div>
+ <div class="stats">
+  <div class="stat"><small>DAL SOLD (QTL)</small><strong id="dalQ">0.00</strong></div>
+  <div class="stat"><small>SUGAR SOLD (QTL)</small><strong id="sugarQ">0.00</strong></div>
+  <div class="stat"><small>TOTAL AMOUNT</small><strong id="total">₹0</strong></div>
+  <div class="stat"><small>PAID</small><strong class="green" id="paid">₹0</strong></div>
+  <div class="stat"><small>REMAINING BALANCE</small><strong class="red" id="balance">₹0</strong></div>
+ </div>
+</section>
+<section class="panel">
+ <div class="toolbar"><div><label class="cap" for="search">SEARCH FPS NAME</label><input id="search" placeholder="Type a name…"></div><div class="actions"><button id="newMonth">Open month</button><button id="addRow">+ Add FPS</button></div></div>
+ <div class="rowitem headrow"><div>FPS NAME</div><div style="text-align:right">DAL QTL</div><div style="text-align:right">SUGAR QTL</div><div style="text-align:right">AMOUNT ₹</div><div style="text-align:right">PAID</div></div>
+ <div id="list"></div><p class="note" id="saveStatus">Auto-save is on for this browser.</p>
+</section>
+<section class="panel"><div class="actions"><button class="primary" id="saveImage">Save image copy (PNG)</button><button id="backup">Backup data</button><button id="restore">Restore backup</button><input id="restoreFile" type="file" accept="application/json" hidden><button class="warn" id="resetMonth">Reset this society/month</button></div>
+<p class="note">Amounts are calculated automatically: Dal kg × ₹68 + Sugar kg × ₹33. Enter quantities in quintals; the app converts them to kg for calculation. Data saves in this browser/device. Use Backup data to keep a separate copy.</p></section>
+</main>
+<script>
+const seed={"BOKUL": [["SWARGAJYOTI PATRA", 208, 211, 21107], ["DEBA KT. NEOG", 212, 209, 21313], ["BISWAJIT MECH", 139, 139, 14039], ["JOY PRAKASH SAH", 115, 114, 11582], ["GUBIN MECH", 113, 113, 11413], ["GUNA DHAR GOGOI", 49, 47, 4883], ["DIPAK GURUNG", 114, 114, 11514], ["JANAKLAL PATUWARI", 131, 131, 13231], ["SMTI. ACHALA KUMARI KESHRI", 65, 65, 6565], ["KARUNA BHAJU", 476, 476, 48076], ["NOOR HUSSAIN", 118, 118, 11918], ["TANBI AHMED", 269, 269, 27169], ["NUMAL GOGOI", 158, 157, 15925], ["TAHIR UDDIN AHMED", 169, 169, 17069], ["HIRA HAZARIKA", 132, 129, 13233], ["TIJEN CHETIA", 80, 80, 8080], ["PABAN MUNDA", 123, 123, 12423], ["JAYANTA HAZARIKA", 258, 258, 26058], ["NABIHUSSAIN", 114, 108, 11316], ["SALIM ULLAH SHAIKH", 79, 75, 7847], ["ABDUL KADIR", 75, 74, 7542], ["LENA CHETIA", 151, 151, 15251], ["BHADRA KT. GOHAIN", 59, 59, 5959], ["SAKHINA BEGUM", 141, 141, 14241], ["DINESH DAS", 97, 96, 9764], ["MANJUMANI PHUKAN", 115, 107, 11351], ["JITU KUMAR DAS", 170, 167, 17071], ["AJANTA HAZARIKA", 115, 115, 11615], ["MONUJ GOGOI", 0, 0, 0], ["BHIKHAM CH JAIN", 69, 69, 6969]], "ROHMORIA": [["JADAB DUTTA", 134, 134, 13534], ["SUSHIL SAIKIA", 213, 211, 21447], ["DURLOV GOGOI", 172, 172, 17372], ["LAMBHESWAR CHATRADHARA", 174, 172, 17508], ["JURAN DAS", 174, 172, 17508], ["RANJAN DUTTA", 196, 195, 19763], ["APURBA KR. DAS", 142, 142, 14342], ["ANESWAR DAS", 132, 131, 13299], ["MIRA KURMI", 108, 106, 10842], ["AMIO GOHAIN", 132, 133, 13365], ["PRABIN SAIKIA", 118, 118, 11918], ["KANAKLATA SAIKIA", 148, 146, 14882], ["GOHEN GOGOI", 197, 197, 19897], ["PUNARAM KOUCH", 150, 138, 14754], ["NUMAL DANGORIA", 173, 169, 17341], ["PRABITRA GOHAIN", 185, 180, 18520], ["KAMESWAR CHETIA", 166, 166, 16766], ["BINU BORUAH", 0, 0, 0], ["DIPEN GOGOI", 186, 203, 19347], ["REZINA MURAH", 169, 169, 17069], ["PARAMANANDA ENTERPRISE", 268, 268, 27068], ["SOBHA KESHARI", 287, 289, 29053], ["SUBAL KOIRI", 157, 157, 15857], ["UTPAL GOGOI", 171, 171, 17271], ["GHANAKANTA DUTTA", 152, 153, 15385], ["ATMARAM AGARWALA", 309, 397, 34113], ["JUWALA PRASAD DHAMUKA", 145, 138, 14414], ["REZINA BEGUM", 145, 113, 13589], ["DEEPJYOTI DAS", 230, 230, 23230], ["SUMADHAR DUTTA", 53, 52, 5320]], "DWCCS": [["SAMIR KR DEY", 340, 340, 34340], ["UTPAL SENGUPTA", 349, 349, 35249], ["M/S REE ENTERPRISE", 143, 141, 14377], ["NOOR RAHIM", 138, 139, 13971], ["MOLOY KANTI CHAKRABORTY", 158, 157, 15925], ["SRI MUKUNDA DAS", 340, 339, 34307], ["KRISHNA DEY", 437, 437, 44137], ["M/S LAXMI ENTERPRIESE", 204, 204, 20604], ["RAILWAY CONSUMER CO OP", 265, 265, 26765], ["KRISHNA & BISHNU DEBNATH", 259, 261, 26225], ["PRAKASH SHARMA", 496, 496, 50096]]};
+const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const key="dibWholesalePaymentTracker_v2";let db=JSON.parse(localStorage.getItem(key)||"{}");
+let society="BOKUL",year=2026,month=12;
+const $=id=>document.getElementById(id),money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+const periodKey=()=>`${year}-${String(month).padStart(2,"0")}`;
+function baseRows(soc,isDec){return (seed[soc]||[]).map(([name,dalKg,sugarKg,amount])=>({name,dalKg:isDec?dalKg:0,sugarKg:isDec?sugarKg:0,paid:false}));}
+function getRows(){let k=periodKey();db[k] ||= {};if(!db[k][society])db[k][society]=baseRows(society,k==="2026-12");return db[k][society];}
+function amount(r){return Math.round((Number(r.dalKg||0)*68+Number(r.sugarKg||0)*33)*100)/100;}
+function persist(){$("saveStatus").textContent="✓ Auto-saved · "+new Date().toLocaleTimeString();localStorage.setItem(key,JSON.stringify(db));}
+function init(){months.forEach((m,i)=>{let o=document.createElement("option");o.value=i+1;o.textContent=m;$("month").append(o)});[2025,2026,2027,2028,2029,2030].forEach(y=>{let o=document.createElement("option");o.value=y;o.textContent=y;$("year").append(o)});$("month").value=12;$("year").value=2026;}
+function render(){
+ const rows=getRows(),q=$("search").value.trim().toLowerCase();
+ let dal=rows.reduce((s,r)=>s+Number(r.dalKg||0),0),sugar=rows.reduce((s,r)=>s+Number(r.sugarKg||0),0);
+ let total=rows.reduce((s,r)=>s+amount(r),0),paid=rows.reduce((s,r)=>s+(r.paid?amount(r):0),0);
+ $("dalQ").textContent=(dal/100).toFixed(2);$("sugarQ").textContent=(sugar/100).toFixed(2);$("total").textContent=money(total);$("paid").textContent=money(paid);$("balance").textContent=money(total-paid);
+ $("list").innerHTML="";rows.map((r,i)=>({...r,i})).filter(r=>r.name.toLowerCase().includes(q)).forEach(r=>{
+  const el=document.createElement("div");el.className="rowitem"+(r.paid?" ispaid":"");
+  const nm=document.createElement("div");nm.className="name";nm.textContent=(r.i+1)+". "+r.name;
+  const d=document.createElement("div");d.className="qty";const di=document.createElement("input");di.type="number";di.min="0";di.step="0.01";di.value=Number(r.dalKg||0)===0?"":(Number(r.dalKg||0)/100).toFixed(2);di.setAttribute("aria-label","Dal quintals");di.onchange=()=>{getRows()[r.i].dalKg=Math.max(0,Number(di.value)||0)*100;persist();render()};d.append(di);
+  const s=document.createElement("div");s.className="qty";const si=document.createElement("input");si.type="number";si.min="0";si.step="0.01";si.value=Number(r.sugarKg||0)===0?"":(Number(r.sugarKg||0)/100).toFixed(2);si.setAttribute("aria-label","Sugar quintals");si.onchange=()=>{getRows()[r.i].sugarKg=Math.max(0,Number(si.value)||0)*100;persist();render()};s.append(si);
+  const a=document.createElement("div");a.className="amt";a.textContent=money(amount(r));
+  const pl=document.createElement("label");pl.className="paid";pl.style.margin=0;pl.textContent="Paid";const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!r.paid;cb.onchange=()=>{getRows()[r.i].paid=cb.checked;persist();render()};pl.prepend(cb);
+  el.append(nm,d,s,a,pl);$("list").append(el);
+ });
+}
+$("societies").onclick=e=>{let b=e.target.closest("[data-soc]");if(!b)return;society=b.dataset.soc;document.querySelectorAll("[data-soc]").forEach(x=>x.classList.toggle("active",x===b));render()};
+$("month").onchange=()=>{month=Number($("month").value);render()};$("year").onchange=()=>{year=Number($("year").value);render()};$("search").oninput=render;
+$("newMonth").onclick=()=>{getRows();persist();render();alert("Month opened. Enter the sold quintals for this month.");};
+$("addRow").onclick=()=>{let n=prompt("FPS name:");if(n&&n.trim()){getRows().push({name:n.trim().toUpperCase(),dalKg:0,sugarKg:0,paid:false});persist();render()}};
+$("resetMonth").onclick=()=>{if(confirm("Clear quantities and paid ticks for this society/month?")){db[periodKey()][society]=baseRows(society,false);persist();render()}};
+$("backup").onclick=()=>{let b=new Blob([JSON.stringify(db,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="dib-wholesale-payment-backup.json";a.click();URL.revokeObjectURL(a.href)};
+$("restore").onclick=()=>$("restoreFile").click();$("restoreFile").onchange=async e=>{try{db=JSON.parse(await e.target.files[0].text());persist();render();alert("Backup restored.")}catch{alert("Invalid backup file.")}};
+$("saveImage").onclick=()=>{
+ const rows=getRows(),dal=rows.reduce((s,r)=>s+Number(r.dalKg||0),0),sugar=rows.reduce((s,r)=>s+Number(r.sugarKg||0),0),total=rows.reduce((s,r)=>s+amount(r),0),paid=rows.reduce((s,r)=>s+(r.paid?amount(r):0),0),W=1200,rowH=48,H=260+rows.length*rowH;
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="100%" height="100%" fill="#f4f7fb"/><rect x="20" y="20" width="1160" height="105" rx="17" fill="#102a56"/><text x="48" y="65" font-size="34" font-weight="bold" fill="white">Dib Wholesale — ${society}</text><text x="48" y="102" font-size="24" fill="#ffdf55">${months[month-1]} ${year} · Payment Register</text><text x="35" y="160" font-size="20" fill="#152238">Dal: ${(dal/100).toFixed(2)} Qtl  | Sugar: ${(sugar/100).toFixed(2)} Qtl | Total: ${money(total)} | Paid: ${money(paid)} | Balance: ${money(total-paid)}</text><rect x="25" y="190" width="1150" height="48" fill="#dbeafe"/><text x="45" y="221" font-size="19" font-weight="bold">No.</text><text x="105" y="221" font-size="19" font-weight="bold">FPS Name</text><text x="690" y="221" font-size="19" font-weight="bold">Dal Qtl</text><text x="820" y="221" font-size="19" font-weight="bold">Sugar Qtl</text><text x="970" y="221" font-size="19" font-weight="bold">Amount</text><text x="1090" y="221" font-size="19" font-weight="bold">Status</text>`;
+ rows.forEach((r,i)=>{let y=238+i*rowH;svg+=`<rect x="25" y="${y}" width="1150" height="${rowH}" fill="${i%2?'#fff':'#f0f4fa'}" stroke="#d7dfeb"/><text x="45" y="${y+31}" font-size="17">${i+1}</text><text x="105" y="${y+31}" font-size="17">${esc(r.name)}</text><text x="690" y="${y+31}" font-size="17">${Number(r.dalKg||0)===0?"":(Number(r.dalKg||0)/100).toFixed(2)}</text><text x="820" y="${y+31}" font-size="17">${Number(r.sugarKg||0)===0?"":(Number(r.sugarKg||0)/100).toFixed(2)}</text><text x="970" y="${y+31}" font-size="17">${money(amount(r))}</text><text x="1090" y="${y+31}" font-size="17" fill="${r.paid?'#087443':'#b42318'}">${r.paid?'PAID':'DUE'}</text>`});svg+="</svg>";
+ let url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"})),img=new Image();img.onload=()=>{let c=document.createElement("canvas");c.width=W;c.height=H;c.getContext("2d").drawImage(img,0,0);URL.revokeObjectURL(url);c.toBlob(b=>{let a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`${society}_${year}_${String(month).padStart(2,"0")}_payment.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},"image/png")};img.src=url;
+};
+init();render();
+</script></body></html>
